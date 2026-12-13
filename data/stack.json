@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T17:19:48Z",
+ "at": "2026-12-13T16:40:11Z",
  "repos": {
   "2nd-Year-MERN-P_S": {
    "langs": {
@@ -630,6 +630,14 @@
    "tools": [
     "Vercel"
    ]
+  },
+  "springboot-Class": {
+   "langs": {
+    "Java": 67446,
+    "Python": 14278
+   },
+   "manifests": 1,
+   "tools": []
   }
  }
 }

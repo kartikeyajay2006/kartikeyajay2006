@@ -1,6 +1,6 @@
 <div align="center">
 
-<sub>[ PORTFOLIO ](https://kartikeya-portfolio-rx7w.vercel.app/) &nbsp;·&nbsp; [ KOVIDAM ](https://kovidam.co.in/) &nbsp;·&nbsp; [ LINKEDIN ](https://www.linkedin.com/in/kartikeya2006/) &nbsp;·&nbsp; [ GITHUB ](https://github.com/kartikeyajay2006)</sub>
+<sub>[ PORTFOLIO ](https://kartikeya-ai.agentpur.workers.dev/) &nbsp;·&nbsp; [ FILM ](https://kartikeya-ai.agentpur.workers.dev/film/) &nbsp;·&nbsp; [ KOVIDAM ](https://kovidam.co.in/) &nbsp;·&nbsp; [ LINKEDIN ](https://www.linkedin.com/in/kartikeya2006/) &nbsp;·&nbsp; [ GITHUB ](https://github.com/kartikeyajay2006)</sub>
 
 <img src="assets/hero-banner.svg" alt="Kartikeya Yadav — AI/ML Engineer, Founder, System Builder. Building intelligent systems across AI, Agents, ML, Backend, and Products. Four focus areas: AI Systems, Agentic AI, Backend, Products." width="100%" />
 
@@ -15,6 +15,13 @@
 <img src="assets/commit-city.svg" alt="Commit City: Kartikeya Yadav's real GitHub contribution calendar for the last 12 months drawn as a city at night. One building per day, its height the contributions that day, weeks running left to right and weekdays receding into the city. The buildings rise from a scrolling grid under the city's glow, light trails cross the sky, and the tallest tower, the peak day, carries a beacon." width="100%" />
 
 <sub>Commit City — the real 12-month contribution calendar as a skyline: every building is one day, and its height is that day's contributions. Rebuilt from the GitHub API on every push and every 3 hours.</sub>
+
+<br>
+
+<a href="https://kartikeya-ai.agentpur.workers.dev/film/"><img src="assets/film/becoming.gif" alt="BECOMING, The Kartikeya Yadav Story: an animated documentary. A golden point of light, flashes of memories, then the title. Opens the film." width="100%" /></a>
+
+<sub><b>BECOMING</b> — my story as a ten-minute animated documentary, in ten chapters: from Agra and Etah to zoology, machine learning, hackathons, a startup that failed, and NEYVRO. Made in code: React, SVG and Remotion.<br>
+<a href="https://kartikeya-ai.agentpur.workers.dev/film/"><b>▶ Watch the film</b></a> &nbsp;·&nbsp; <a href="https://kartikeya-ai.agentpur.workers.dev/">Open my portfolio</a> &nbsp;·&nbsp; <a href="https://kartikeya-ai.agentpur.workers.dev/#tour">The 60-second tour</a></sub>
 
 </div>
 
@@ -131,7 +138,7 @@
 <a href="https://github.com/kartikeyajay2006/kartikeya-portfolio"><img src="assets/systems/18-portfolio.svg" width="49%" alt="Portfolio, Web · Personal Site: Immersive personal site: cinematic loader, particle network, a working terminal. Built with HTML, CSS, JavaScript. Opens the repository." /></a>
 </p>
 
-<p align="center"><b>Live</b> &nbsp;·&nbsp; <a href="https://git-veda-phi.vercel.app">GitVeda</a> &nbsp;·&nbsp; <a href="https://shopkart-black-one.vercel.app">ShopKart</a> &nbsp;·&nbsp; <a href="https://agentra-website-chi.vercel.app">Agentra</a> &nbsp;·&nbsp; <a href="https://blood-group-donor-two.vercel.app">BloodConnect</a> &nbsp;·&nbsp; <a href="https://projectideas-ai-ml.vercel.app">AI-ML Club Ideas</a> &nbsp;·&nbsp; <a href="https://kartikeya-portfolio-rx7w.vercel.app/">Portfolio</a></p>
+<p align="center"><b>Live</b> &nbsp;·&nbsp; <a href="https://git-veda-phi.vercel.app">GitVeda</a> &nbsp;·&nbsp; <a href="https://shopkart-black-one.vercel.app">ShopKart</a> &nbsp;·&nbsp; <a href="https://agentra-website-chi.vercel.app">Agentra</a> &nbsp;·&nbsp; <a href="https://blood-group-donor-two.vercel.app">BloodConnect</a> &nbsp;·&nbsp; <a href="https://projectideas-ai-ml.vercel.app">AI-ML Club Ideas</a> &nbsp;·&nbsp; <a href="https://kartikeya-ai.agentpur.workers.dev/">Portfolio (JKYVERSE)</a></p>
 
 <details>
 <summary><strong>Fine print</strong> — what each prototype does and does not do</summary>
@@ -211,7 +218,7 @@
 <br>
 
 <a href="https://github.com/kartikeyajay2006"><img src="assets/channels/github.svg" height="52" alt="GitHub — @kartikeyajay2006" /></a>
-<a href="https://kartikeya-portfolio-rx7w.vercel.app/"><img src="assets/channels/portfolio.svg" height="52" alt="Portfolio — my website" /></a>
+<a href="https://kartikeya-ai.agentpur.workers.dev/"><img src="assets/channels/portfolio.svg" height="52" alt="Portfolio — my website" /></a>
 <a href="https://www.linkedin.com/in/kartikeya2006/"><img src="assets/channels/linkedin.svg" height="52" alt="LinkedIn — in/kartikeya2006" /></a>
 <a href="https://kovidam.co.in/"><img src="assets/channels/kovidam.svg" height="52" alt="Kovidam — kovidam.co.in" /></a>
 <a href="mailto:kartikeya2006jay@gmail.com"><img src="assets/channels/email.svg" height="52" alt="Email — kartikeya2006jay@gmail.com" /></a>

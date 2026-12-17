@@ -81,7 +81,7 @@ DEPLOYMENTS = [
     {"id": "agentra", "name": "Agentra", "url": "https://agentra-website-chi.vercel.app/"},
     {"id": "bloodconnect", "name": "BloodConnect", "url": "https://blood-group-donor-two.vercel.app/"},
     {"id": "club-ideas", "name": "AI-ML Club · project ideas", "url": "https://projectideas-ai-ml.vercel.app/"},
-    {"id": "portfolio", "name": "Portfolio", "url": "https://kartikeya-portfolio-rx7w.vercel.app/"},
+    {"id": "portfolio", "name": "Portfolio", "url": "https://kartikeya-ai.agentpur.workers.dev/"},
     {"id": "student-dost", "name": "Student-Dost", "url": "https://student-dost.vercel.app/"},
     {"id": "soundboard", "name": "SoundBoard", "url": "https://soundboard-six-phi.vercel.app/"},
 ]

@@ -8186,6 +8186,82 @@
      "s": "up"
     }
    }
+  },
+  {
+   "at": "2026-12-18T21:55:21Z",
+   "results": {
+    "kovidam": {
+     "code": 200,
+     "ms": 186,
+     "s": "up"
+    },
+    "jky-radar": {
+     "code": 200,
+     "ms": 60774,
+     "s": "slow",
+     "why": "woke on retry",
+     "api": true,
+     "db": true,
+     "ver": "1.0.2"
+    },
+    "shopkart": {
+     "code": 200,
+     "ms": 119,
+     "s": "up",
+     "api": true,
+     "db": true
+    },
+    "chakraview": {
+     "code": 200,
+     "ms": 232,
+     "s": "up"
+    },
+    "evidence": {
+     "code": 200,
+     "ms": 185,
+     "s": "up"
+    },
+    "gitveda": {
+     "code": 200,
+     "ms": 107,
+     "s": "up"
+    },
+    "jky-terminal": {
+     "code": 200,
+     "ms": 136,
+     "s": "up"
+    },
+    "agentra": {
+     "code": 200,
+     "ms": 1103,
+     "s": "up"
+    },
+    "bloodconnect": {
+     "code": 200,
+     "ms": 80,
+     "s": "up"
+    },
+    "club-ideas": {
+     "code": 200,
+     "ms": 121,
+     "s": "up"
+    },
+    "portfolio": {
+     "code": 200,
+     "ms": 194,
+     "s": "up"
+    },
+    "student-dost": {
+     "code": 200,
+     "ms": 152,
+     "s": "up"
+    },
+    "soundboard": {
+     "code": 200,
+     "ms": 87,
+     "s": "up"
+    }
+   }
   }
  ]
 }

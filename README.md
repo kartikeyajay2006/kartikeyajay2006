@@ -18,8 +18,8 @@
 
 ### NEYVRO
 
-<a href="https://neyvro.ai"><img src="assets/motion/neyvro.avif" width="100%" alt="NEYVRO, where I am co-founder and CTO. A violet storm turns around NEYVRO's lightning ring while the real interface plays inside it, one screen at a time: Home, where your next move is; Discovery, companies that fit what you sell, each with a reason; Accounts, the people who decide; Tracker, every company you track, re-checked every day. Somewhere in here is your next customer. I co-founded it with Ankit Pandey and lead the engineering. Built with Next.js, FastAPI, PostgreSQL and AWS. Real interface, synthetic demo workspace. Opens neyvro.ai." /></a>
-<a href="https://neyvro.ai"><img src="assets/plates/neyvro-live.svg" width="100%" alt="neyvro.ai, with the result of the health check this profile runs every 3 hours. Opens neyvro.ai." /></a>
+<a href="https://neyvro.ai"><img src="assets/motion/neyvro.avif" width="100%" alt="NEYVRO, where I am co-founder and CTO. The market is a storm: company names and points of light spiral into NEYVRO's lightning ring. Lightning strikes, the ring swallows them, and the real interface comes out of it. Then four close-ups, each framed in gold: Home, your next move, first thing; Discovery, every company with a dated reason; Accounts, the people who decide; Tracker, checked again every day. Somewhere in here is your next customer. I co-founded it with Ankit Pandey and lead the engineering. Real interface, synthetic demo workspace; the company names are fictional. Opens neyvro.ai." /></a>
+<a href="https://neyvro.ai"><img src="assets/plates/neyvro-live.svg" width="100%" alt="neyvro.ai: the result and response time of the health check this profile runs every 3 hours, and what NEYVRO is built with: Next.js, FastAPI, PostgreSQL and AWS. Opens neyvro.ai." /></a>
 
 <br>
 

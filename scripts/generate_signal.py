@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""The live data behind the two plates drawn from my contribution calendar, in one fetch:
+"""The live data behind Commit City, the plate drawn from my contribution calendar, in one fetch:
 
-  assets/plates/opening.svg  - the opening: one mote of dust in the beam for every day I shipped
-                               (generate_opening.py)
-  assets/plates/year.svg     - the year as star trails: one arc around the pole for every day
-                               (generate_year.py)
+  assets/plates/city.svg     - the last twelve months as a city at night: a building for every day, as
+                               tall as that day was busy, with the totals beside it (generate_city.py)
 
 Stdlib-only. Reads GH_TOKEN (a PAT with read:user scope: the default GITHUB_TOKEN cannot read
 contributionsCollection) and GH_LOGIN from the environment.
@@ -254,17 +252,15 @@ def main():
     try:
         data = parse(fetch(), fetch_public_calendar())
     except Exception as e:  # noqa: BLE001
-        print(f"WARNING: contribution data unavailable, keeping the existing plates: {e}", file=sys.stderr)
+        print(f"WARNING: contribution data unavailable, keeping the existing plate: {e}", file=sys.stderr)
         return 0
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import cinema  # noqa: PLC0415
-    import generate_opening  # noqa: PLC0415
-    import generate_year  # noqa: PLC0415
+    import generate_city  # noqa: PLC0415
 
     plates = (
-        (generate_opening.OUT_PATH, lambda: generate_opening.build(*generate_opening.days_of(data))),
-        (generate_year.OUT_PATH, lambda: generate_year.build(data)),
+        (generate_city.OUT_PATH, lambda: generate_city.build(data)),
     )
     for path, render in plates:
         try:

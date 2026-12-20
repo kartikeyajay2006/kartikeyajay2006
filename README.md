@@ -1,4 +1,4 @@
-<img src="assets/plates/opening.svg" width="100%" alt="Kartikeya Yadav. A beam of light falls from the top right of a dark frame and a golden point of light glides down it to land as the dot of the i in Kartikeya, then the name comes into focus. Co-founder and CTO, NEYVRO. I build AI agents that act, and prove it, with a person in charge. Every mote of dust in the beam is a day I shipped in the last year." />
+<a href="https://neyvro.ai"><img src="assets/motion/intro.avif" width="100%" alt="Kartikeya Yadav. A night city of about a hundred thousand buildings whose streets spell my name. A golden point of light falls from the sky and lands as the dot of the i, and a wave of gold runs out from it through every window. Co-founder and CTO of NEYVRO. I build AI agents that act, and prove it, with a person in charge. neyvro.ai." /></a>
 
 <p align="center">
 <a href="https://neyvro.ai"><b>neyvro.ai</b></a> &nbsp;·&nbsp;
@@ -7,7 +7,7 @@
 <a href="#selected-work">Work</a> &nbsp;·&nbsp;
 <a href="#kovidam">Kovidam</a> &nbsp;·&nbsp;
 <a href="#the-archive">Archive</a> &nbsp;·&nbsp;
-<a href="#the-year">The year</a> &nbsp;·&nbsp;
+<a href="#commit-city">Commit City</a> &nbsp;·&nbsp;
 <a href="#toolkit">Toolkit</a> &nbsp;·&nbsp;
 <a href="#engineering-journey">Journey</a> &nbsp;·&nbsp;
 <a href="#credentials--honors">Honors</a> &nbsp;·&nbsp;
@@ -18,9 +18,8 @@
 
 ### NEYVRO
 
-<a href="https://neyvro.ai"><img src="assets/plates/neyvro.svg" width="100%" alt="NEYVRO, where I am co-founder and CTO. Gold dust spirals into NEYVRO's ring emblem while the real interface plays inside it: discovery, accounts and the tracker, on a synthetic demo workspace. Somewhere in here is your next customer. NEYVRO finds the companies that fit what you sell, shows why each one matters now with a dated source, finds the people who decide, and re-checks the ones you track every day. I co-founded it with Ankit Pandey and lead the engineering. Built with Next.js, FastAPI, PostgreSQL and AWS. Opens neyvro.ai." /></a>
-
-<p><a href="https://neyvro.ai"><b>neyvro.ai</b></a> &nbsp;·&nbsp; Co-founder &amp; CTO &nbsp;·&nbsp; <sub>The status on the plate is the same health check GitHub Actions runs every 3 hours.</sub></p>
+<a href="https://neyvro.ai"><img src="assets/motion/neyvro.avif" width="100%" alt="NEYVRO, where I am co-founder and CTO. A violet storm turns around NEYVRO's lightning ring while the real interface plays inside it, one screen at a time: Home, where your next move is; Discovery, companies that fit what you sell, each with a reason; Accounts, the people who decide; Tracker, every company you track, re-checked every day. Somewhere in here is your next customer. I co-founded it with Ankit Pandey and lead the engineering. Built with Next.js, FastAPI, PostgreSQL and AWS. Real interface, synthetic demo workspace. Opens neyvro.ai." /></a>
+<a href="https://neyvro.ai"><img src="assets/plates/neyvro-live.svg" width="100%" alt="neyvro.ai, with the result of the health check this profile runs every 3 hours. Opens neyvro.ai." /></a>
 
 <br>
 
@@ -35,19 +34,19 @@
 
 ### Selected work
 
-<a href="https://github.com/kartikeyajay2006/Sovereign-On_Premise-Agentic-AI-Workbench"><img src="assets/plates/work/01-aegis.svg" width="100%" alt="01 AEGIS: answers your plant can prove, an air-gapped AI workbench for regulated work. A spotlight switches on over a real screenshot. 31 of 31 attacks held against a live host, with 1,211 tests behind them. Opens the repository." /></a>
+<a href="https://github.com/kartikeyajay2006/Sovereign-On_Premise-Agentic-AI-Workbench"><img src="assets/plates/work/01-aegis.svg" width="100%" alt="01 AEGIS: answers your plant can prove, an air-gapped AI workbench for regulated work. Its real screen on a lit stage, beside three figures from its own README: 31/31 attacks held against a live host; 1,211 tests; 21 clause-cited formulas in the registry. Opens the repository." /></a>
 
-<a href="https://github.com/kartikeyajay2006/jky-terminal"><img src="assets/plates/work/02-jky-terminal.svg" width="100%" alt="02 JKY Terminal: the local-first terminal that keeps shells alive and asks before it acts. A real screenshot under a spotlight. 3,639 tests: 2,324 for the window, 1,315 for the Rust core. Live site status from the 3-hourly check. Opens the repository." /></a>
+<a href="https://github.com/kartikeyajay2006/jky-terminal"><img src="assets/plates/work/02-jky-terminal.svg" width="100%" alt="02 JKY Terminal: the local-first terminal that keeps shells alive and asks before it acts. Its real screen on a lit stage, beside three figures from its own README: 3,639 tests: the window and the Rust core; 22 Rust crates; 123 IPC commands, each pinned by name. Live status from the 3-hourly check. Opens the repository." /></a>
 
-<a href="https://github.com/kartikeyajay2006/JKY-Radar"><img src="assets/plates/work/03-jky-radar.svg" width="100%" alt="03 JKY-Radar: know what breaks before you ship, API contract diffs with a release gate. A real screenshot under a spotlight. 157 direction-aware rules, checked by 558 tests. Live status from the 3-hourly check. Opens the repository." /></a>
+<a href="https://github.com/kartikeyajay2006/JKY-Radar"><img src="assets/plates/work/03-jky-radar.svg" width="100%" alt="03 JKY-Radar: know what breaks before you ship, API contract diffs with a release gate. Its real screen on a lit stage, beside three figures from its own README: 157 direction-aware rules; 558 tests; 7 contract formats read. Live status from the 3-hourly check. Opens the repository." /></a>
 
-<a href="https://github.com/kartikeyajay2006/Agent_that_act-Hackathon"><img src="assets/plates/work/04-forgesre.svg" width="100%" alt="04 ForgeSRE: an SRE agent that proves its fix, and stops for a human before a rollback. A real screenshot under a spotlight. 17 MCP tools, each one risk-classed; 79 tests. Opens the repository." /></a>
+<a href="https://github.com/kartikeyajay2006/Agent_that_act-Hackathon"><img src="assets/plates/work/04-forgesre.svg" width="100%" alt="04 ForgeSRE: an SRE agent that proves its fix, and stops for a human before a rollback. Its real screen on a lit stage, beside three figures from its own README: 17 MCP tools, each one risk-classed; 79 tests; 0 shell, raw-SQL or delete tools. Opens the repository." /></a>
 
-<a href="https://github.com/kartikeyajay2006/Wispr_goa_task"><img src="assets/plates/work/05-eraseops.svg" width="100%" alt="05 EraseOps: delete a customer from every system, and prove it, behind one approved plan. A real screenshot under a spotlight. 0 records left: a rescan must find none before erasure is certified. Opens the repository." /></a>
+<a href="https://github.com/kartikeyajay2006/Wispr_goa_task"><img src="assets/plates/work/05-eraseops.svg" width="100%" alt="05 EraseOps: delete a customer from every system, and prove it, behind one approved plan. Its real screen on a lit stage, beside three figures from its own README: 0 records left after the rescan; 2 stores: PostgreSQL and MinIO; 0 destructive tools the model can see. Opens the repository." /></a>
 
-<a href="https://github.com/kartikeyajay2006/Multimodal-Data-Management-Pipeline-for-RAG-Ready-Systems"><img src="assets/plates/work/06-evidence-console.svg" width="100%" alt="06 Multimodal Evidence Console: every answer links to the exact video second or PDF page it came from. A frame of the repository's own citation demo under a spotlight. 125+ tests. Live status from the 3-hourly check. Opens the repository." /></a>
+<a href="https://github.com/kartikeyajay2006/Multimodal-Data-Management-Pipeline-for-RAG-Ready-Systems"><img src="assets/plates/work/06-evidence-console.svg" width="100%" alt="06 Multimodal Evidence Console: every answer links to the exact video second or PDF page it came from. Its real screen on a lit stage, beside three figures from its own README: 125+ tests: 90+ backend, 35+ interface; 4 modalities: speech, video, PDF and OCR; 2 stores: pgvector and Neo4j. Live status from the 3-hourly check. Opens the repository." /></a>
 
-<a href="https://github.com/kartikeyajay2006/multi-layer_orchestation"><img src="assets/plates/work/07-chakraview.svg" width="100%" alt="07 Chakraview: launch many agents at once, watch every step, hold unsure results for a human. A real screenshot under a spotlight. Anything below 0.7 confidence waits for a person. Live status from the 3-hourly check. Opens the repository." /></a>
+<a href="https://github.com/kartikeyajay2006/multi-layer_orchestation"><img src="assets/plates/work/07-chakraview.svg" width="100%" alt="07 Chakraview: launch many agents at once, watch every step, hold unsure results for a human. Its real screen on a lit stage, beside three figures from its own README: 0.7 confidence: below it, a person decides; 3 layers: orchestration, observability, control; 3 nodes per task: plan, execute, review. Live status from the 3-hourly check. Opens the repository." /></a>
 
 <p><b>Live</b> &nbsp;·&nbsp; <a href="https://kartikeyajay2006.github.io/jky-terminal/">JKY Terminal</a> &nbsp;·&nbsp; <a href="https://jky-radar.onrender.com">JKY-Radar</a> <sub>(free tier, ~30 s to wake)</sub> &nbsp;·&nbsp; <a href="https://frontend-sigma-murex-82.vercel.app/">Evidence Console</a> &nbsp;·&nbsp; <a href="https://multi-layer-orchestation.vercel.app/">Chakraview</a><br>
 <sub>Each figure is from that project's own README; code size and commits come from the GitHub API, and "Live" is the health check GitHub Actions runs every 3 hours.</sub></p>
@@ -153,9 +152,9 @@
 
 <br>
 
-### The year
+### Commit City
 
-<img src="assets/plates/year.svg" width="100%" alt="The year as a long-exposure photograph of the night sky: one star trail around the pole for every day of the last twelve months that I contributed, the oldest nearest the pole and today on the outside, each arc as long and bright as that day was busy, with the total contributions, active days, longest streak, commits and pull requests. Redrawn from the GitHub API every 3 hours." />
+<img src="assets/plates/city.svg" width="100%" alt="Commit City: the last twelve months as a city at night. Every day of my contribution calendar is a building on a street of weeks, as tall as what I shipped that day; a light switches the city on from the oldest week to today, the busiest day sends up a beam with its count and date, and a point of light waits on today's roof. Beside it: contributions, commits, pull requests, public repositories, active days, and the longest and current streaks. Redrawn from the GitHub API every 3 hours." />
 
 <img src="assets/plates/hours.svg" width="100%" alt="The hours: a 24-hour dial with midnight at the top, night above the horizon and day below. Every commit I authored on my public repositories is one gold dot, placed at the minute of the day it was made in IST; dots in the same ten minutes stack outward. My busiest hour, the share of commits made between 22:00 and 05:00, the busiest three hours (drawn in gold on the rim), the longest sitting and the weekend share are all computed from the same commits. A point of light goes round once every 24 seconds. Redrawn every 6 hours." />
 
@@ -163,9 +162,9 @@
 
 ### Toolkit
 
-<img src="assets/plates/toolkit.svg" width="100%" alt="Toolkit, set like a type specimen: every tool found in the manifests of my public repositories, in six rows from interface to delivery, each tool's size set by how many repositories use it, with that count beside it; React, FastAPI, OpenAI, NumPy, PostgreSQL and Docker lead their rows. Then each flagship takes the light in turn and only the tools it really uses stay lit. Below, the languages by bytes of code." />
+<img src="assets/plates/toolkit.svg" width="100%" alt="Toolkit: a wall of real logos, one tile for every tool found in the manifests of my public repositories, in six rows from interface to delivery, each marked with how many repositories use it. A light sweeps the wall on, then each flagship takes the light in turn and only the tools it really uses stay lit. Below, the languages by bytes of code." />
 
-<p><sub>Read from every public repository's own package.json, requirements, pyproject, Cargo, compose files, Dockerfiles, workflows and committed <code>.env.example</code>, rescanned daily. A tool no public repository uses is not on it.</sub> &nbsp;<a href="STACK.md"><b>Where each tool is used</b></a></p>
+<p><sub>Read from every public repository's own package.json, requirements, pyproject, Cargo, compose files, Dockerfiles, workflows and committed <code>.env.example</code>, rescanned daily. A tool no public repository uses is not on it. Logos from <a href="https://simpleicons.org">Simple Icons</a> (CC0); each is a trademark of its owner.</sub> &nbsp;<a href="STACK.md"><b>Where each tool is used</b></a></p>
 
 <br>
 
@@ -189,7 +188,7 @@
 
 <div align="center">
 
-<img src="assets/plates/contact.svg" width="100%" alt="The profile ends at a black hole lit in gold: a white-hot accretion disk spins around a black shadow, its far side bent over the top into a glowing halo, with a photon ring and matter spiralling in. Kartikeya Yadav, co-founder and CTO of NEYVRO. Let's build. Open to collaborations, opportunities and ambitious builds. The six buttons below are real links." />
+<img src="assets/motion/contact.avif" width="100%" alt="The profile ends with a dive past a black hole lit in gold. A point of light spirals in toward it; the camera falls past the white-hot disk, so close that the far side bends over the shadow and fills the frame, then pulls back as the light crosses the horizon in a flash. Let's build. Open to collaborations, opportunities and ambitious builds. Kartikeya Yadav, co-founder and CTO of NEYVRO. The six buttons below are real links." />
 
 <br><br>
 
@@ -202,6 +201,6 @@
 
 <br><br>
 
-<sub>Every plate on this page is drawn by code in <a href="scripts/">scripts/</a> and redrawn by GitHub Actions from live data. Set in Instrument Serif and Inter Tight, the film's own type (<a href="assets/fonts/OFL.txt">SIL OFL</a>).</sub>
+<sub>The opening, NEYVRO, the project stages and the black hole are three.js scenes, rendered frame by frame and played as AV1. Every plate is drawn by code in <a href="scripts/">scripts/</a> and redrawn by GitHub Actions from live data. Set in Instrument Serif and Inter Tight, the film's own type (<a href="assets/fonts/OFL.txt">SIL OFL</a>).</sub>
 
 </div>

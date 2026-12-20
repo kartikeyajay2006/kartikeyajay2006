@@ -52,12 +52,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if git diff --quiet -- assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro.svg data/fleet-history.json data/project-stats.json && [ -z "$(git ls-files --others --exclude-standard -- assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro.svg data/fleet-history.json data/project-stats.json)" ]; then
+          if git diff --quiet -- assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro-live.svg data/fleet-history.json data/project-stats.json && [ -z "$(git ls-files --others --exclude-standard -- assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro-live.svg data/fleet-history.json data/project-stats.json)" ]; then
             echo "No change, skipping commit."
             exit 0
           fi
 
-          git add assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro.svg data/fleet-history.json data/project-stats.json
+          git add assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro-live.svg data/fleet-history.json data/project-stats.json
           git commit -m "chore: sync the work and NEYVRO [skip ci]"
 
           # Several workflows push to main at the same moment on every push event;

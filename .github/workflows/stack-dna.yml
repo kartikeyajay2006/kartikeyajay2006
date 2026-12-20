@@ -1,4 +1,4 @@
-name: Update Stack DNA
+name: Update the toolkit
 
 on:
   schedule:
@@ -9,11 +9,13 @@ on:
     branches: [main]
     paths:
       - scripts/generate_stack.py
-      - scripts/theme.py
+      - scripts/generate_toolkit.py
+      - scripts/cinema.py
 
 permissions:
   contents: write
 
+# One run at a time, so a schedule tick never races a push-triggered run on the push step.
 concurrency:
   group: stack-dna
   cancel-in-progress: false
@@ -21,16 +23,30 @@ concurrency:
 jobs:
   update-stack:
     runs-on: ubuntu-latest
+    # Never-fail contract: every generator exits 0 and keeps the existing files on any problem;
+    # this is a last-resort safety net on top of that.
     continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Scan every public repo's manifests and redraw the stack
+      - name: Python, with fontTools to subset the embedded fonts
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install --quiet "fonttools==4.69.1" "brotli==1.2.1" || echo "::warning::fontTools unavailable; plates will embed whole fonts."
+
+      - name: Scan every public repo's manifests and reset the toolkit
         env:
           GH_TOKEN: ${{ secrets.GH_CONTRIB_PAT }}
           GH_LOGIN: kartikeyajay2006
-        run: python3 scripts/generate_stack.py || echo "::warning::generator reported a problem; existing files are kept as-is."
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::GH_CONTRIB_PAT secret is not set. Skipping regeneration; existing files are kept as-is."
+          else
+            python scripts/generate_stack.py || echo "::warning::generator reported a problem; existing files are kept as-is."
+          fi
 
       - name: Commit and push if changed
         run: |
@@ -38,15 +54,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # the scan time alone changes on every run; only commit when the stack itself moved
-          if git diff --quiet -- STACK.md && git diff --quiet -I 'SCANNED|"at"' -- assets/stack-dna.svg data/stack.json; then
-            echo "No change in the stack — skipping commit."
+          if git diff --quiet -- STACK.md assets/plates/toolkit.svg && git diff --quiet -I '"at"' -- data/stack.json && [ -z "$(git ls-files --others --exclude-standard -- assets/plates/toolkit.svg)" ]; then
+            echo "No change, skipping commit."
             exit 0
           fi
 
-          git add assets/stack-dna.svg STACK.md data/stack.json
-          git commit -m "chore: sync stack dna [skip ci]"
+          git add assets/plates/toolkit.svg STACK.md data/stack.json
+          git commit -m "chore: sync the toolkit [skip ci]"
 
+          # Several workflows push to main at the same moment on every push event;
+          # without a rebase-and-retry the loser's data silently goes stale.
           for attempt in 1 2 3 4 5; do
             if git push; then
               echo "Pushed on attempt $attempt."
@@ -56,5 +73,6 @@ jobs:
             git pull --rebase origin main
             sleep $((attempt * 3))
           done
-          echo "::warning::could not push after 5 attempts; next run will retry."
+
+          echo "::warning::could not push after 5 attempts; leaving the commit local to this run. Next scheduled run will retry."
           exit 0

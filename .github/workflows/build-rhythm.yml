@@ -1,8 +1,8 @@
-name: Update Build Rhythm
+name: Update the hours
 
 on:
   schedule:
-    # off the top of the hour — scheduled runs at :00 are the ones GitHub delays most
+    # off the top of the hour: scheduled runs at :00 are the ones GitHub delays most
     - cron: "41 */6 * * *"
   workflow_dispatch: {}
   push:
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write
 
-# Never let a schedule tick collide with a push-triggered run and race on the push step.
+# One run at a time, so a schedule tick never races a push-triggered run on the push step.
 concurrency:
   group: build-rhythm
   cancel-in-progress: false
@@ -19,22 +19,29 @@ concurrency:
 jobs:
   update-rhythm:
     runs-on: ubuntu-latest
-    # Never-fail contract: every step below is written to degrade quietly instead of
-    # failing the job, but this is kept as a last-resort safety net too.
+    # Never-fail contract: every generator exits 0 and keeps the existing files on any problem;
+    # this is a last-resort safety net on top of that.
     continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Generate build-rhythm.svg
+      - name: Python, with fontTools to subset the embedded fonts
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install --quiet "fonttools==4.69.1" "brotli==1.2.1" || echo "::warning::fontTools unavailable; plates will embed whole fonts."
+
+      - name: Place every commit on the 24-hour dial
         env:
           GH_TOKEN: ${{ secrets.GH_CONTRIB_PAT }}
           GH_LOGIN: kartikeyajay2006
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::GH_CONTRIB_PAT secret is not set. Skipping regeneration; existing asset is kept as-is."
+            echo "::warning::GH_CONTRIB_PAT secret is not set. Skipping regeneration; existing files are kept as-is."
           else
-            python3 scripts/generate_rhythm.py || echo "::warning::generator reported a problem; existing asset is kept as-is."
+            python scripts/generate_rhythm.py || echo "::warning::generator reported a problem; existing file is kept as-is."
           fi
 
       - name: Commit and push if changed
@@ -43,13 +50,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if git diff --quiet -- assets/build-rhythm.svg; then
-            echo "No change in rhythm data — skipping commit."
+          if git diff --quiet -- assets/plates/hours.svg && [ -z "$(git ls-files --others --exclude-standard -- assets/plates/hours.svg)" ]; then
+            echo "No change, skipping commit."
             exit 0
           fi
 
-          git add assets/build-rhythm.svg
-          git commit -m "chore: sync build rhythm [skip ci]"
+          git add assets/plates/hours.svg
+          git commit -m "chore: sync the hours [skip ci]"
 
           # Several workflows push to main at the same moment on every push event;
           # without a rebase-and-retry the loser's data silently goes stale.

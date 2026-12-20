@@ -1,8 +1,8 @@
-name: Update Project Select
+name: Update the work and NEYVRO
 
 on:
   schedule:
-    # off the top of the hour — scheduled runs at :00 are the ones GitHub delays most
+    # off the top of the hour: scheduled runs at :00 are the ones GitHub delays most
     - cron: "17 */3 * * *"
   workflow_dispatch: {}
   push:
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write
 
-# One run at a time: every run appends to the same history file.
+# One run at a time, so a schedule tick never races a push-triggered run on the push step.
 concurrency:
   group: fleet-status
   cancel-in-progress: false
@@ -19,20 +19,32 @@ concurrency:
 jobs:
   update-fleet:
     runs-on: ubuntu-latest
-    # Never-fail contract: every step below is written to degrade quietly instead of
-    # failing the job, but this is kept as a last-resort safety net too.
+    # Never-fail contract: every generator exits 0 and keeps the existing files on any problem;
+    # this is a last-resort safety net on top of that.
     continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check every deployment and redraw Selected Work and the Systems rack
+      - name: Python, with fontTools to subset the embedded fonts
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install --quiet "fonttools==4.69.1" "brotli==1.2.1" || echo "::warning::fontTools unavailable; plates will embed whole fonts."
+
+      - name: Check every deployment and redraw the work, Kovidam, NEYVRO, the journey and the honors
         env:
           GH_TOKEN: ${{ secrets.GH_CONTRIB_PAT }}
           GH_LOGIN: kartikeyajay2006
         run: |
-          python3 scripts/generate_select.py || echo "::warning::generator reported a problem; existing files are kept as-is."
-          python3 scripts/generate_plates.py || echo "::warning::plates generator reported a problem."
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::GH_CONTRIB_PAT secret is not set. Skipping regeneration; existing files are kept as-is."
+          else
+            python scripts/generate_select.py || echo "::warning::work generator reported a problem; existing files are kept as-is."
+            python scripts/generate_plates.py || echo "::warning::plates generator reported a problem."
+            python scripts/generate_neyvro.py || echo "::warning::NEYVRO generator reported a problem."
+          fi
 
       - name: Commit and push if changed
         run: |
@@ -40,14 +52,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if git diff --quiet -- assets/selected assets/systems assets/kovidam.svg data/fleet-history.json data/project-stats.json && \
-             [ -z "$(git ls-files --others --exclude-standard -- assets/selected assets/systems data/)" ]; then
-            echo "No change — skipping commit."
+          if git diff --quiet -- assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro.svg data/fleet-history.json data/project-stats.json && [ -z "$(git ls-files --others --exclude-standard -- assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro.svg data/fleet-history.json data/project-stats.json)" ]; then
+            echo "No change, skipping commit."
             exit 0
           fi
 
-          git add assets/selected assets/systems assets/kovidam.svg data/fleet-history.json data/project-stats.json
-          git commit -m "chore: sync project select [skip ci]"
+          git add assets/plates/work assets/plates/archive assets/plates/kovidam.svg assets/plates/journey.svg assets/plates/honors.svg assets/plates/neyvro.svg data/fleet-history.json data/project-stats.json
+          git commit -m "chore: sync the work and NEYVRO [skip ci]"
 
           # Several workflows push to main at the same moment on every push event;
           # without a rebase-and-retry the loser's data silently goes stale.

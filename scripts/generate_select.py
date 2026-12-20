@@ -1,42 +1,24 @@
 #!/usr/bin/env python3
-"""Generate section 04 "Selected Work" (assets/selected/) and section 05 "Systems"
-(assets/systems/).
+"""Health checks, history and repository stats for the work on the profile.
 
-Selected Work is a drawing set of the flagship systems:
-  - cover.svg: "Seven systems, drawn as they run": an index of every flagship with
-    its class, the one proof figure from its README, and the live demos' latest
-    health check (online count, time checked, share of checks passed);
-  - NN-<project>.svg: one engineering sheet per flagship. Each redraws the "how it
-    works" flow from that repository's own README with data packets flowing through
-    it; a dimension line gives the code size to scale by language and the commit
-    count (GitHub API); a title block gives the stack and, for live demos, ONLINE /
-    WAKING / DEGRADED / OFFLINE and the response time;
-  - 08-more.svg: the last sheet, pointing down to the rack.
+Runs every 3 hours. It checks every live demo (and neyvro.ai), keeps 30 days of results in
+data/fleet-history.json, refreshes code size, commits and languages per repository in
+data/project-stats.json, and hands both to generate_works.py, which draws Selected Work
+(assets/plates/work) and the Archive (assets/plates/archive).
 
-Systems is the rest of the work: rack.svg (the header) and one clickable card per
-remaining project, with its domain, two lines, stack, code size, commits, and its
-live status from the same health checks.
+Nothing is self-reported: every number is from the GitHub API, from a request the runner made,
+or quoted from that project's own README.
 
-Nothing is self-reported: every number is from the GitHub API, from a request the
-runner made, or quoted from that project's own README.
+Environment: GH_TOKEN (the GH_CONTRIB_PAT the other workflows use) for the repository stats; if
+the API is unavailable the last stats saved in data/project-stats.json are used.
+FLEET_FIXTURE=<history.json> renders a saved history without making requests; FLEET_NO_SAVE=1
+checks live but leaves the data files alone.
 
-SVG notes (see generate_signal.py): GitHub strips <script> and inline <style>, so
-all motion is SMIL and nothing uses <use>/<mpath>. Everything readable starts
-visible, so a renderer without SMIL shows the finished drawing.
-
-Environment: GH_TOKEN (the same GH_CONTRIB_PAT the other workflows use) for the
-repository stats; if the API is unavailable the last stats saved in
-data/project-stats.json are used. FLEET_FIXTURE=<history.json> renders a saved
-history without making requests; FLEET_NO_SAVE=1 checks live but leaves the data
-files alone. OUT_DIR / RACK_DIR change where the files are written.
-
-Never-fail contract: this script always exits 0. Any problem is logged to stderr
-and files are only written after a successful render.
+Never-fail contract: this script always exits 0. Any problem is logged to stderr and files are
+only written after a successful render.
 """
 import json
-import math
 import os
-import random
 import sys
 import time
 import urllib.error
@@ -46,9 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from theme import (BG, CYAN, DOMAIN, DOMAIN_NAME, DOWN, INDIGO, INK, INK_2, INK_3, INK_4, LINE, LINE_2,  # noqa: E402
-                   LIVE, MONO, PANEL, PANEL_2, SANS, VIOLET, WAKE, blueprint, breathe, esc, fit, fmt_bytes,
-                   fmt_ms, glow, kicker, stamp, text_w)
+import generate_works  # noqa: E402
 
 LOGIN = os.environ.get("GH_LOGIN", "kartikeyajay2006")
 TOKEN = os.environ.get("GH_TOKEN", "")
@@ -69,6 +49,7 @@ UA = "Mozilla/5.0 (compatible; fleet-status-check/1.0)"
 # again: Weather-App (Vercel answers with its login page) and
 # ai-image-classifier (Streamlit answers with a sign-in page).
 DEPLOYMENTS = [
+    {"id": "neyvro", "name": "NEYVRO", "url": "https://neyvro.ai/"},
     {"id": "kovidam", "name": "Kovidam", "url": "https://kovidam.co.in/"},
     {"id": "jky-radar", "name": "JKY-Radar", "url": "https://jky-radar.onrender.com/",
      "health": "https://jky-radar.onrender.com/api/v1/health", "sleeps": True},
@@ -227,8 +208,6 @@ def save_history(path, runs):
 # distilled to the main path), so nothing on a sheet is invented: pitch, nodes, stack
 # and the proof figure come from the README, sizes, commits and languages from the
 # GitHub API, status from the health checks above.
-OUT_DIR = os.environ.get("OUT_DIR", "assets/selected")
-RACK_DIR = os.environ.get("RACK_DIR", "assets/systems")
 
 # node: (id, column, row, title, subtitle). Rows: 0 top, 1 bottom, 0.5 between.
 ROSTER = [
@@ -353,24 +332,11 @@ RACK = [
     {"repo": "project_ideas--AI-ML-CLUB", "name": "AI-ML Club Ideas", "domain": "product", "cls": "COMMUNITY · AI-ML CLUB",
      "pitch": "Six applied-AI project briefs for the club's Applied AI & Product Track.",
      "stack": ["HTML", "CSS"], "fleet": "club-ideas", "note": None},
-    {"repo": "kartikeya-portfolio", "name": "Portfolio", "domain": "product", "cls": "WEB · PERSONAL SITE",
-     "pitch": "Immersive personal site: cinematic loader, particle network, a working terminal.",
-     "stack": ["HTML", "CSS", "JavaScript"], "fleet": "portfolio", "note": None},
+    {"repo": "kartikeya-portfolio", "name": "JKYVERSE", "domain": "product", "cls": "WEB · PERSONAL SITE",
+     "pitch": "My portfolio as a night city in 3D: a building for every day, a landmark for every project.",
+     "stack": ["React", "Three.js", "Vite"], "fleet": "portfolio", "note": None,
+     "href": "https://kartikeya-ai.agentpur.workers.dev/"},
 ]
-
-STATUS = {"up": ("ONLINE", LIVE), "slow": ("WAKING", WAKE), "partial": ("DEGRADED", "#fb923c"),
-          "down": ("OFFLINE", DOWN), None: ("SOURCE", INK_3)}
-
-SW, SH = 640, 400            # one sheet
-DX0, DX1 = 34, 606           # diagram area, x
-ROW_Y = (192, 262)           # diagram rows, y (row 0.5 sits between)
-NODE_H = 46
-SEG = 0.5                    # seconds a packet takes along one wire
-
-WORDS = {n: w for n, w in enumerate(
-    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
-    "seventeen eighteen nineteen twenty".split())}
-
 
 STATS_Q = """{ %s }
 fragment F on Repository {
@@ -419,497 +385,6 @@ def fetch_stats():
     return out, True
 
 
-def defs(k, col):
-    return (f'<defs><radialGradient id="lit{k}" cx="0.16" cy="0" r="0.95"><stop offset="0" stop-color="{col}" '
-            f'stop-opacity="0.13"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
-            f'{glow(f"gl{k}")}<clipPath id="cl{k}"><rect width="{SW}" height="{SH}" rx="14"/></clipPath></defs>')
-
-
-def paper(k, col, w=SW, h=SH):
-    """Ground, light, engineering grid, drawing frame and registration marks."""
-    o = [f'<g clip-path="url(#cl{k})">', f'<rect width="{w}" height="{h}" fill="{BG}"/>',
-         f'<rect width="{w}" height="{h}" fill="url(#lit{k})"/>', blueprint(w, h, col),
-         f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" rx="8" fill="none" stroke="{col}" stroke-opacity="0.22"/>']
-    for cx, cy in ((16, 16), (w - 16, 16), (16, h - 16), (w - 16, h - 16)):
-        o.append(f'<path d="M{cx - 7} {cy}H{cx + 7}M{cx} {cy - 7}V{cy + 7}" stroke="{col}" stroke-opacity="0.75"/>')
-    return o
-
-
-def chip(x_right, y, label, col, size=10):
-    """A right-aligned proof chip: the one number from the README that matters most."""
-    w = len(label) * (size * 0.62 + 0.6) + 26
-    x = x_right - w
-    return (f'<rect x="{x:.1f}" y="{y - 13}" width="{w:.1f}" height="20" rx="10" fill="{col}" fill-opacity="0.1" '
-            f'stroke="{col}" stroke-opacity="0.55"/>'
-            f'<circle cx="{x + 11:.1f}" cy="{y - 3}" r="2.6" fill="{col}">{breathe("opacity", "1;0.35;1", "2.4s")}</circle>'
-            f'<text x="{x + 18:.1f}" y="{y + 0.5}" font-family="{MONO}" font-size="{size}" font-weight="700" '
-            f'letter-spacing="0.6" fill="{INK}">{esc(label)}</text>')
-
-
-def sheet(k, proj, st, r, n):
-    col = DOMAIN[proj["domain"]]
-    nodes = {nid: (c, row, t, sub) for nid, c, row, t, sub in proj["nodes"]}
-    ncols = max(c for c, _, _, _ in nodes.values()) + 1
-    span = DX1 - DX0
-    nw = min(124.0, (span - (ncols - 1) * 22) / ncols)
-    gap = (span - ncols * nw) / (ncols - 1) if ncols > 1 else 0
-
-    def box(nid):
-        c, row, _, _ = nodes[nid]
-        return DX0 + c * (nw + gap), ROW_Y[0] + row * (ROW_Y[1] - ROW_Y[0])
-
-    incoming = {nid: [a for a, b in proj["edges"] if b == nid] for nid in nodes}
-    depth = {}
-
-    def d(nid):
-        if nid not in depth:
-            depth[nid] = 0 if not incoming[nid] else 1 + max(d(a) for a in incoming[nid])
-        return depth[nid]
-
-    for nid in nodes:
-        d(nid)
-    period = (max(depth.values()) + 1) * SEG + 1.4
-
-    label, scol = STATUS[r["s"] if r else None]
-    ms = f' · {fmt_ms(r["ms"])}' if r and r["s"] in ("up", "slow") else ""
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW} {SH}" width="100%" role="img" '
-           f'aria-labelledby="t{k} d{k}">',
-           f'<title id="t{k}">Selected work {k + 1:02d}: {esc(proj["name"])}</title>',
-           f'<desc id="d{k}">{esc(proj["name"])}, {esc(proj["cls"].title())}. {esc(proj["pitch"])} '
-           f'Proof from its repository: {esc(proj["proof"].lower())}. How it works: '
-           f'{esc("; ".join(f"{nodes[a][2]} to {nodes[b][2]}" for a, b in proj["edges"]))}. Built with '
-           f'{esc(", ".join(proj["stack"]))}.'
-           + (f' {fmt_bytes(st.get("bytes", 0))} of code, {st.get("commits", 0)} commits.' if st else "")
-           + (f' Live demo {label.lower()}{esc(ms.replace(" · ", " in "))}.' if r else "") + '</desc>',
-           defs(k, col)]
-    out += paper(k, col)
-
-    # heading
-    out.append(f'<text x="{DX0}" y="47" font-family="{MONO}" font-size="10.5" letter-spacing="1.5" fill="{col}">'
-               f'{k + 1:02d} / {n:02d}<tspan fill="{INK_3}">  ·  {esc(proj["cls"])}</tspan></text>')
-    out.append(chip(DX1, 48, proj["proof"], col))
-    out.append(f'<text x="{DX0}" y="88" font-family="{SANS}" font-size="{fit(proj["name"], 31, span, bold=True)}" '
-               f'font-weight="800" letter-spacing="-0.5" fill="{INK}">{esc(proj["name"])}</text>')
-    out.append(f'<text x="{DX0}" y="114" font-family="{SANS}" font-size="{fit(proj["pitch"], 14, span)}" '
-               f'fill="{INK_2}">{esc(proj["pitch"])}</text>')
-    out.append(f'<path d="M{DX0} 136H{DX1}" stroke="{col}" stroke-opacity="0.18"/>')
-    out.append(kicker(DX0, 152, "HOW IT WORKS  ·  FROM ITS README", fill=INK_4, size=9))
-
-    # wires
-    wires, packets = [], []
-    for a, b in proj["edges"]:
-        ax, ay = box(a)
-        bx, by = box(b)
-        ca, cb = nodes[a][0], nodes[b][0]
-        if cb > ca:
-            x1, y1, x2, y2 = ax + nw, ay, bx, by
-            if abs(y1 - y2) < 0.5:
-                path = f"M{x1:.1f} {y1:.1f}H{x2 - 1:.1f}"
-            else:
-                mx = (x1 + x2) / 2
-                path = f"M{x1:.1f} {y1:.1f}H{mx:.1f}V{y2:.1f}H{x2 - 1:.1f}"
-            head = f"M{x2 - 1:.1f} {y2:.1f}l-7 -4v8Z"
-        else:                                          # same column: vertical wire
-            x = ax + nw / 2
-            up = by < ay
-            y1 = ay - NODE_H / 2 if up else ay + NODE_H / 2
-            y2 = by + NODE_H / 2 if up else by - NODE_H / 2
-            path = f"M{x:.1f} {y1:.1f}V{y2 + (1 if up else -1):.1f}"
-            head = (f"M{x:.1f} {y2 + 1:.1f}l-4 7h8Z" if up else f"M{x:.1f} {y2 - 1:.1f}l-4 -7h8Z")
-        wires.append(f'<path d="{path}" fill="none" stroke="{col}" stroke-opacity="0.5" stroke-width="1.4" '
-                     f'stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" values="16;0" dur="1.2s" '
-                     f'repeatCount="indefinite"/></path><path d="{head}" fill="{col}" fill-opacity="0.85"/>')
-        t0 = depth[a] * SEG / period
-        t1 = (depth[a] + 1) * SEG / period
-        packets.append(
-            f'<circle r="3.6" fill="#ffffff" filter="url(#gl{k})" opacity="0">'
-            f'<animateMotion path="{path}" keyPoints="0;0;1;1" keyTimes="0;{t0:.4f};{t1:.4f};1" calcMode="linear" '
-            f'dur="{period:.2f}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;{t0:.4f};{t0 + 0.004:.4f};'
-            f'{t1 - 0.004:.4f};{t1:.4f};1" dur="{period:.2f}s" repeatCount="indefinite"/></circle>')
-    out.append("".join(wires))
-
-    # nodes: always drawn (an image that has not started its clock still shows the whole
-    # diagram); each lights up whenever a packet arrives
-    for nid, (c, row, title, sub) in nodes.items():
-        x, y = box(nid)
-        top = y - NODE_H / 2
-        arrive = depth[nid] * SEG / period
-        hit = (f'<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;{max(arrive, 0.001):.4f};'
-               f'{arrive + 0.04:.4f};{arrive + 0.3:.4f};1" dur="{period:.2f}s" repeatCount="indefinite"/>')
-        out.append(
-            f'<g><rect x="{x:.1f}" y="{top:.1f}" width="{nw:.1f}" height="{NODE_H}" rx="10" fill="{PANEL}" '
-            f'stroke="{col}" stroke-opacity="0.7" stroke-width="1.2"/>'
-            f'<rect x="{x - 3:.1f}" y="{top - 3:.1f}" width="{nw + 6:.1f}" height="{NODE_H + 6}" rx="12" fill="{col}" '
-            f'fill-opacity="0.16" stroke="{col}" stroke-width="2" opacity="0" filter="url(#gl{k})">{hit}</rect>'
-            f'<text x="{x + nw / 2:.1f}" y="{y - 2:.1f}" text-anchor="middle" font-family="{SANS}" '
-            f'font-size="{fit(title, 13.5, nw - 10, bold=True)}" font-weight="700" fill="{INK}">{esc(title)}</text>'
-            f'<text x="{x + nw / 2:.1f}" y="{y + 14:.1f}" text-anchor="middle" font-family="{MONO}" '
-            f'font-size="{fit(sub, 9.5, nw - 10, mono=True, floor=8)}" fill="{INK_3}">{esc(sub)}</text></g>')
-    out.append("".join(packets))
-
-    # dimension line: the code base, to scale by language
-    yd = 318
-    out.append(f'<path d="M{DX0} {yd - 7}V{yd + 7}M{DX1} {yd - 7}V{yd + 7}" stroke="{INK_4}"/>')
-    langs = (st or {}).get("langs") or []
-    tot = sum(s for _, s, _ in langs) or 1
-    lx = DX0 + 8
-    if langs:
-        for name, size, lc in langs:
-            seg = (span - 16) * size / tot
-            out.append(f'<rect x="{lx:.1f}" y="{yd - 1.5}" width="{max(seg - 1.5, 1.5):.1f}" height="3" rx="1.5" fill="{lc}"/>')
-            lx += seg
-    else:
-        out.append(f'<path d="M{DX0 + 8} {yd}H{DX1 - 8}" stroke="{INK_4}"/>')
-    out.append(f'<path d="M{DX0 + 1} {yd}l7 -3.5v7Z M{DX1 - 1} {yd}l-7 -3.5v7Z" fill="{INK_4}"/>')
-    if st:
-        dim = f'{fmt_bytes(st.get("bytes", 0))} OF CODE  ·  {st.get("commits", 0)} COMMITS'
-        mix = "   ".join(f"{name} {100 * size / tot:.0f}%" for name, size, _ in langs)
-        out.append(f'<text x="{SW / 2}" y="{yd - 9}" text-anchor="middle" font-family="{MONO}" font-size="10" '
-                   f'letter-spacing="1.1" fill="{INK_2}">{dim}</text>')
-        out.append(f'<text x="{SW / 2}" y="{yd + 17}" text-anchor="middle" font-family="{MONO}" font-size="9" '
-                   f'fill="{INK_4}">{esc(mix)}</text>')
-
-    # title block
-    tb_y, tb_h, split = 344, 38, 420
-    stack = "  ·  ".join(proj["stack"])
-    out.append(f'<rect x="{DX0}" y="{tb_y}" width="{span}" height="{tb_h}" rx="6" fill="{PANEL}" stroke="{col}" '
-               f'stroke-opacity="0.3"/><path d="M{split} {tb_y}V{tb_y + tb_h}" stroke="{col}" stroke-opacity="0.3"/>')
-    out.append(f'<text x="{DX0 + 12}" y="{tb_y + 14}" font-family="{MONO}" font-size="8" letter-spacing="1.4" '
-               f'fill="{INK_4}">BUILT WITH</text>')
-    out.append(f'<text x="{DX0 + 12}" y="{tb_y + 30}" font-family="{SANS}" font-size="{fit(stack, 12.5, split - DX0 - 24, bold=True)}" '
-               f'font-weight="600" fill="{INK}">{esc(stack)}</text>')
-    out.append(f'<text x="{split + 12}" y="{tb_y + 14}" font-family="{MONO}" font-size="8" letter-spacing="1.4" '
-               f'fill="{INK_4}">{"LIVE" if proj["fleet"] else "REPOSITORY"}</text>')
-    if r:
-        out.append(f'<circle cx="{split + 18}" cy="{tb_y + 26}" r="4" fill="{scol}" filter="url(#gl{k})">'
-                   f'{breathe("opacity", "1;0.3;1", "1.6s")}</circle>')
-        out.append(f'<text x="{split + 28}" y="{tb_y + 30}" font-family="{MONO}" font-size="11" font-weight="700" '
-                   f'letter-spacing="0.6" fill="{scol}">{label}{esc(ms)}</text>')
-    else:
-        out.append(f'<text x="{split + 12}" y="{tb_y + 30}" font-family="{MONO}" font-size="11" font-weight="700" '
-                   f'letter-spacing="0.6" fill="{INK_2}">OPEN SOURCE ↗</text>')
-    out.append('</g>')
-    out.append(f'<rect x="0.5" y="0.5" width="{SW - 1}" height="{SH - 1}" rx="14" fill="none" stroke="{LINE}"/>')
-    out.append('</svg>')
-    return "\n".join(out)
-
-
-def more_sheet(k, n, res):
-    """Sheet 08: the way down to the rack, so the 2-column set stays whole."""
-    col = INDIGO
-    live = [p for p in RACK if p["fleet"]]
-    online = sum(1 for p in live if res.get(p["fleet"], {}).get("s") in ("up", "slow"))
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SW} {SH}" width="100%" role="img" aria-labelledby="t{k} d{k}">',
-         f'<title id="t{k}">{len(RACK)} more systems in the rack below</title>',
-         f'<desc id="d{k}">The last sheet points down to section 05, Systems: {len(RACK)} more projects racked one '
-         f'line each, {online} of {len(live)} live demos online at the last check.</desc>', defs(k, col)]
-    o += paper(k, col)
-    o.append(f'<text x="{DX0}" y="47" font-family="{MONO}" font-size="10.5" letter-spacing="1.5" fill="{col}">'
-             f'{n:02d} / {n:02d}<tspan fill="{INK_3}">  ·  INDEX</tspan></text>')
-    o.append(f'<text x="{DX0}" y="88" font-family="{SANS}" font-size="31" font-weight="800" letter-spacing="-0.5" '
-             f'fill="{INK}">+{len(RACK)} more systems</text>')
-    o.append(f'<text x="{DX0}" y="114" font-family="{SANS}" font-size="14" fill="{INK_2}">'
-             f'One card each in 05 Systems, right below.</text>')
-    o.append(f'<path d="M{DX0} 136H{DX1}" stroke="{col}" stroke-opacity="0.18"/>')
-    # a miniature index of the first few, a reader bar stepping down it
-    ux, uh, gap, shown = DX0 + 40, 22, 6, 5
-    span_w = DX1 - DX0 - 80
-    o.append(f'<rect x="{ux - 18}" y="156" width="{span_w + 36}" height="{shown * (uh + gap) + 12}" rx="6" fill="{PANEL}" '
-             f'stroke="{LINE_2}"/>')
-    ys = ";".join(f"{162 + i * (uh + gap) - 2}" for i in range(shown))
-    kt = ";".join(f"{i / shown:.4f}" for i in range(shown))
-    o.append(f'<rect x="{ux - 6}" y="160" width="{span_w + 12}" height="{uh + 4}" rx="6" fill="{col}" fill-opacity="0.1" '
-             f'stroke="{col}" stroke-opacity="0.45"><animate attributeName="y" values="{ys}" keyTimes="{kt}" '
-             f'calcMode="discrete" dur="{shown * 1.4}s" repeatCount="indefinite"/></rect>')
-    for i, p in enumerate(RACK[:shown]):
-        y = 162 + i * (uh + gap)
-        c = DOMAIN[p["domain"]]
-        rr = res.get(p["fleet"]) if p["fleet"] else None
-        led = STATUS[rr["s"] if rr else None][1] if rr else INK_4
-        o.append(f'<rect x="{ux}" y="{y}" width="{span_w}" height="{uh}" rx="4" fill="{PANEL_2}" stroke="{LINE_2}"/>'
-                 f'<rect x="{ux}" y="{y}" width="3" height="{uh}" rx="1.5" fill="{c}"/>'
-                 f'<circle cx="{ux + 16}" cy="{y + uh / 2}" r="3" fill="{led}">'
-                 f'{breathe("opacity", "1;0.3;1", f"{1.2 + (i % 3) * 0.4:.1f}s", f"{i * 0.2:.1f}s")}</circle>'
-                 f'<text x="{ux + 30}" y="{y + 15}" font-family="{SANS}" font-size="12" font-weight="700" fill="{INK}">'
-                 f'{esc(p["name"])}</text>'
-                 f'<text x="{ux + span_w - 12}" y="{y + 15}" text-anchor="end" font-family="{MONO}" font-size="8.5" '
-                 f'letter-spacing="0.8" fill="{INK_3}">{esc(p["cls"])}</text>')
-    o.append(f'<text x="{SW / 2}" y="328" text-anchor="middle" font-family="{MONO}" font-size="10" '
-             f'letter-spacing="1.2" fill="{INK_3}">+ {len(RACK) - shown} MORE  ·  {online} / {len(live)} LIVE DEMOS ONLINE</text>')
-    tb_y = 344
-    o.append(f'<rect x="{DX0}" y="{tb_y}" width="{DX1 - DX0}" height="38" rx="6" fill="{col}" fill-opacity="0.1" '
-             f'stroke="{col}" stroke-opacity="0.5"/>')
-    o.append(f'<text x="{SW / 2}" y="{tb_y + 24}" text-anchor="middle" font-family="{MONO}" font-size="11.5" '
-             f'font-weight="700" letter-spacing="1.6" fill="{INK}">SEE THEM ALL ↓</text>')
-    o.append('</g>')
-    o.append(f'<rect x="0.5" y="0.5" width="{SW - 1}" height="{SH - 1}" rx="14" fill="none" stroke="{LINE}"/>')
-    o.append('</svg>')
-    return "\n".join(o)
-
-
-CW, CH = 1280, 420
-
-
-def availability(runs, ids):
-    ok = total = 0
-    for run in runs:
-        for i in ids:
-            rr = run.get("results", {}).get(i)
-            if rr:
-                total += 1
-                ok += rr.get("s") in ("up", "slow")
-    return f"{100 * ok / total:.1f}%" if total else "—"
-
-
-def cover(runs, stats):
-    latest = runs[-1] if runs else {"results": {}, "at": None}
-    res = latest.get("results", {})
-    last_at = (datetime.fromisoformat(latest["at"].replace("Z", "+00:00")).astimezone(TZ)
-               if latest.get("at") else None)
-    live = [p for p in ROSTER if p["fleet"]]
-    online = sum(1 for p in live if res.get(p["fleet"], {}).get("s") in ("up", "slow"))
-    avail = availability(runs, [p["fleet"] for p in live])
-    since = (datetime.fromisoformat(runs[0]["at"].replace("Z", "+00:00")).astimezone(TZ).strftime("%-d %b")
-             if runs else "")
-    tests = sum(p["tests"] or 0 for p in ROSTER)
-    code = sum(stats.get(p["repo"], {}).get("bytes", 0) for p in ROSTER)
-    commits = sum(stats.get(p["repo"], {}).get("commits", 0) for p in ROSTER)
-    n = len(ROSTER)
-    word = WORDS.get(n, str(n)).capitalize()
-
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {CW} {CH}" width="100%" role="img" aria-labelledby="ct cd">',
-         '<title id="ct">Selected work: the flagship systems</title>',
-         f'<desc id="cd">{word} flagship systems, drawn as they run. An index lists each with its class, the one proof '
-         f'figure from its repository and, for the {len(live)} with a live demo, its latest health check: {online} of '
-         f'{len(live)} online at {last_at.strftime("%H:%M") if last_at else "--:--"} {TZ_NAME}, {avail} of checks passed '
-         f'since {since}. Together they report {tests:,}+ tests and hold {fmt_bytes(code)} of code in {commits:,} commits.'
-         f'</desc>',
-         f'''<defs>
-  <radialGradient id="clit" cx="0.2" cy="0.05" r="0.85"><stop offset="0" stop-color="{VIOLET}" stop-opacity="0.16"/><stop offset="1" stop-color="{VIOLET}" stop-opacity="0"/></radialGradient>
-  <linearGradient id="cink" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c4b5fd"/><stop offset="0.55" stop-color="{INDIGO}"/><stop offset="1" stop-color="#67e8f9"/></linearGradient>
-  {glow("cgl", 2.4)}
-  <clipPath id="cfr"><rect width="{CW}" height="{CH}" rx="14"/></clipPath>
-</defs>''',
-         '<g clip-path="url(#cfr)">',
-         f'<rect width="{CW}" height="{CH}" fill="{BG}"/><rect width="{CW}" height="{CH}" fill="url(#clit)"/>',
-         blueprint(CW, CH, VIOLET, a_fine=0.022, a_strong=0.055)]
-    o.append(kicker(40, 44, f"SELECTED WORK  //  {n} FLAGSHIP SYSTEMS"))
-    o.append(stamp(CW - 40, 44, f"HEALTH-CHECKED EVERY {CADENCE_H} H  ·  LAST {last_at.strftime('%H:%M') if last_at else '--:--'} {TZ_NAME}"))
-
-    # left: the title
-    o.append(f'<text x="40" y="128" font-family="{SANS}" font-size="50" font-weight="800" letter-spacing="-1.4" '
-             f'fill="{INK}">{word} systems,</text>')
-    o.append(f'<text x="40" y="184" font-family="{SANS}" font-size="50" font-weight="800" letter-spacing="-1.4" '
-             f'fill="url(#cink)">drawn as they run.</text>')
-    o.append(f'<path d="M42 206H520" stroke="url(#cink)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="478" '
-             f'stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="478;0;0;-478" keyTimes="0;0.35;0.8;1" '
-             f'dur="6s" repeatCount="indefinite"/></path>')
-    o.append(f'<text x="42" y="242" font-family="{SANS}" font-size="15.5" fill="{INK_3}">Each sheet redraws the how-it-works '
-             f'flow from that project\'s own README,</text>')
-    o.append(f'<text x="42" y="265" font-family="{SANS}" font-size="15.5" fill="{INK_3}">with its proof, code size and '
-             f'commits. Click a sheet to open the repository.</text>')
-
-    # left: readout, three cells
-    cells = [("TESTS REPORTED", f"{tests:,}+", "by their repositories", INK),
-             ("LIVE DEMOS", f"{online} / {len(live)}", "online now", LIVE if online == len(live) else WAKE),
-             ("CHECKS PASSED", avail, f"since {since}", INK)]
-    for i, (lab, val, sub, c) in enumerate(cells):
-        x = 42 + i * 190
-        o.append(f'<rect x="{x}" y="296" width="174" height="86" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
-        o.append(f'<rect x="{x + 1}" y="308" width="2.5" height="62" rx="1.2" fill="{[VIOLET, LIVE, CYAN][i]}"/>')
-        o.append(kicker(x + 16, 318, lab, size=9))
-        o.append(f'<text x="{x + 15}" y="352" font-family="{SANS}" font-size="27" font-weight="800" fill="{c}">{val}</text>')
-        o.append(f'<text x="{x + 16}" y="371" font-family="{MONO}" font-size="9.5" fill="{INK_4}">{sub}</text>')
-
-    # right: the index, with a reader bar stepping down it
-    ix, iy, iw, rh = 640, 68, 600, 38
-    o.append(f'<rect x="{ix}" y="{iy}" width="{iw}" height="{rh * n + 46}" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
-    o.append(kicker(ix + 18, iy + 24, "INDEX", size=9))
-    o.append(kicker(ix + 250, iy + 24, "PROOF, FROM ITS README", size=9))
-    o.append(kicker(ix + iw - 18, iy + 24, "STATUS", anchor="end", size=9))
-    r0 = iy + 36
-    step = 1.8
-    ys = ";".join(f"{r0 + i * rh + 3}" for i in range(n))
-    kt = ";".join(f"{i / n:.4f}" for i in range(n))
-    o.append(f'<rect x="{ix + 8}" y="{r0 + 3}" width="{iw - 16}" height="{rh - 1}" rx="7" fill="{VIOLET}" fill-opacity="0.09" '
-             f'stroke="{VIOLET}" stroke-opacity="0.4"><animate attributeName="y" values="{ys}" keyTimes="{kt}" '
-             f'calcMode="discrete" dur="{n * step}s" repeatCount="indefinite"/></rect>')
-    for i, p in enumerate(ROSTER):
-        y = r0 + i * rh + 22
-        c = DOMAIN[p["domain"]]
-        rr = res.get(p["fleet"]) if p["fleet"] else None
-        lab, sc = STATUS[rr["s"] if rr else None]
-        o.append(f'<rect x="{ix + 18}" y="{y - 13}" width="3" height="16" rx="1.5" fill="{c}"/>')
-        o.append(f'<text x="{ix + 30}" y="{y}" font-family="{MONO}" font-size="10.5" fill="{INK_4}">{i + 1:02d}</text>')
-        o.append(f'<text x="{ix + 56}" y="{y}" font-family="{SANS}" font-size="15" font-weight="700" fill="{INK}">'
-                 f'{esc(p["name"])}</text>')
-        o.append(f'<text x="{ix + 56}" y="{y + 13}" font-family="{MONO}" font-size="8.5" letter-spacing="0.8" fill="{INK_4}">'
-                 f'{esc(p["cls"])}</text>')
-        o.append(f'<text x="{ix + 250}" y="{y + 4}" font-family="{MONO}" font-size="11" font-weight="700" '
-                 f'letter-spacing="0.4" fill="{c}">{esc(p["proof"])}</text>')
-        if rr:
-            o.append(f'<circle cx="{ix + iw - 98}" cy="{y}" r="3.5" fill="{sc}">{breathe("opacity", "1;0.3;1", "1.6s", f"{i * 0.2:.1f}s")}</circle>')
-            o.append(f'<text x="{ix + iw - 18}" y="{y + 4}" text-anchor="end" font-family="{MONO}" font-size="10.5" '
-                     f'font-weight="700" fill="{sc}">{fmt_ms(rr["ms"]) if rr["s"] in ("up", "slow") else lab}</text>')
-        else:
-            o.append(f'<text x="{ix + iw - 18}" y="{y + 4}" text-anchor="end" font-family="{MONO}" font-size="10" '
-                     f'fill="{INK_4}">source</text>')
-    o.append('</g>')
-    o.append(f'<rect x="0.5" y="0.5" width="{CW - 1}" height="{CH - 1}" rx="14" fill="none" stroke="{LINE}"/>')
-    o.append('</svg>')
-    return "\n".join(o)
-
-
-# ------------------------------------------------------------------ systems: the other projects
-# One calm card per project, shown at half the README width (about 520 px), so it is drawn at
-# 600 x 160 with large type. Quieter than the Selected Work sheets on purpose: they are the
-# flagships, these are the rest of the work.
-UW, UH = 600, 160            # one card
-
-
-def wrap(s, size, width, lines=2):
-    words, out, cur = s.split(), [], ""
-    for w_ in words:
-        if cur and text_w(cur + " " + w_, size) > width:
-            out.append(cur)
-            cur = w_
-        else:
-            cur = (cur + " " + w_).strip()
-    out.append(cur)
-    if len(out) > lines:
-        out = out[:lines]
-        out[-1] = out[-1].rstrip(".,;") + "…"
-    return out
-
-
-def rack_unit(i, p, st, rr):
-    col = DOMAIN[p["domain"]]
-    lab, sc = STATUS[rr["s"] if rr else None]
-    up = bool(rr and rr["s"] in ("up", "slow"))
-    commits = (st or {}).get("commits", 0)
-    langs = (st or {}).get("langs") or []
-    k = f"u{i}"
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {UW} {UH}" width="100%" role="img" aria-labelledby="t{k} d{k}">',
-         f'<title id="t{k}">{esc(p["name"])}</title>',
-         f'<desc id="d{k}">{esc(p["name"])}, {esc(p["cls"].title())}: {esc(p["pitch"])} Built with '
-         f'{esc(", ".join(p["stack"]))}.' + (f' {fmt_bytes(st.get("bytes", 0))} of code, {commits} commits.' if st else "")
-         + (f' Live demo {lab.lower()}.' if rr else "") + ' Opens the repository.</desc>',
-         f'<defs>{glow(f"g{k}", 1.8)}<clipPath id="c{k}"><rect width="{UW}" height="{UH}" rx="12"/></clipPath>'
-         f'<radialGradient id="r{k}" cx="0" cy="0" r="0.9"><stop offset="0" stop-color="{col}" stop-opacity="0.13"/>'
-         f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
-         f'<linearGradient id="h{k}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{UW * 0.6:.0f}" y2="0">'
-         f'<stop offset="0" stop-color="{col}" stop-opacity="0.9"/><stop offset="1" stop-color="{col}" stop-opacity="0"/>'
-         f'</linearGradient></defs>',
-         f'<g clip-path="url(#c{k})">',
-         f'<rect width="{UW}" height="{UH}" fill="{PANEL}"/>', f'<rect width="{UW}" height="{UH}" fill="url(#r{k})"/>',
-         f'<rect x="0" y="0" width="{UW}" height="1.5" fill="url(#h{k})"/>']
-    x0, x1 = 28, UW - 28
-    # domain, and on the right: live status, the one proof note, or a quiet "source" arrow
-    o.append(f'<circle cx="{x0 + 3}" cy="33" r="3.2" fill="{col}"/>')
-    o.append(f'<text x="{x0 + 14}" y="37.5" font-family="{MONO}" font-size="{fit(p["cls"], 11, x1 - x0 - 170, mono=True)}" '
-             f'font-weight="700" letter-spacing="1.2" fill="{col}">{esc(p["cls"])}</text>')
-    if rr:
-        o.append(f'<circle cx="{x1 - 46}" cy="33" r="3.6" fill="{sc}" filter="url(#g{k})">'
-                 f'{breathe("opacity", "1;0.35;1", "2s", f"{(i % 5) * 0.3:.1f}s")}</circle>')
-        o.append(f'<text x="{x1}" y="37.5" text-anchor="end" font-family="{MONO}" font-size="11" font-weight="700" '
-                 f'letter-spacing="1.2" fill="{sc}">{"LIVE" if up else lab}</text>')
-    elif p.get("note"):
-        o.append(chip(x1, 38, p["note"], col, size=10))
-    else:
-        o.append(f'<text x="{x1}" y="37.5" text-anchor="end" font-family="{MONO}" font-size="10.5" letter-spacing="1.2" '
-                 f'fill="{INK_4}">SOURCE ↗</text>')
-    o.append(f'<text x="{x0}" y="74" font-family="{SANS}" font-size="{fit(p["name"], 26, x1 - x0, bold=True)}" '
-             f'font-weight="800" letter-spacing="-0.4" fill="{INK}">{esc(p["name"])}</text>')
-    for m, line in enumerate(wrap(p["pitch"], 14.5, (x1 - x0) / 0.92)):
-        o.append(f'<text x="{x0}" y="{100 + m * 19.5}" font-family="{SANS}" font-size="14.5" fill="{INK_2}">{esc(line)}</text>')
-    stack = "  ·  ".join(p["stack"])
-    right = f'{fmt_bytes(st.get("bytes", 0))} · {commits} commits' if st else ""
-    o.append(f'<text x="{x0}" y="{UH - 18}" font-family="{MONO}" '
-             f'font-size="{fit(stack, 11.5, x1 - x0 - text_w(right, 11, mono=True) - 16, mono=True)}" '
-             f'fill="{INK_3}">{esc(stack)}</text>')
-    if right:
-        o.append(f'<text x="{x1}" y="{UH - 18}" text-anchor="end" font-family="{MONO}" font-size="11" fill="{INK_4}">{right}</text>')
-    # the code, to scale by language, as a hairline along the bottom edge
-    tot = sum(s for _, s, _ in langs) or 1
-    lx = 0.0
-    for name, size, lc in langs:
-        seg = UW * size / tot
-        o.append(f'<rect x="{lx:.1f}" y="{UH - 2.5}" width="{max(seg - 1, 1):.1f}" height="2.5" fill="{lc}" opacity="0.75"/>')
-        lx += seg
-    o.append('</g>')
-    o.append(f'<rect x="0.5" y="0.5" width="{UW - 1}" height="{UH - 1}" rx="12" fill="none" stroke="{LINE}"/>')
-    o.append('</svg>')
-    return "\n".join(o)
-
-
-RW, RH = 1000, 150
-
-
-def rack_head(runs, stats):
-    latest = runs[-1] if runs else {"results": {}, "at": None}
-    res = latest.get("results", {})
-    last_at = (datetime.fromisoformat(latest["at"].replace("Z", "+00:00")).astimezone(TZ)
-               if latest.get("at") else None)
-    live = [p for p in RACK if p["fleet"]]
-    online = sum(1 for p in live if res.get(p["fleet"], {}).get("s") in ("up", "slow"))
-    code = sum(stats.get(p["repo"], {}).get("bytes", 0) for p in RACK)
-    commits = sum(stats.get(p["repo"], {}).get("commits", 0) for p in RACK)
-    n = len(RACK)
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {RW} {RH}" width="100%" role="img" aria-labelledby="rt rd">',
-         '<title id="rt">Systems: the rest of the work</title>',
-         f'<desc id="rd">{n} more systems, one card each below: {online} of {len(live)} live demos online at the '
-         f'last health check, {fmt_bytes(code)} of code in {commits:,} commits. Colour marks the domain: agentic systems, '
-         f'developer tools, intelligence and ML, products and web.</desc>',
-         f'<defs><clipPath id="rfr"><rect width="{RW}" height="{RH}" rx="14"/></clipPath>'
-         f'<radialGradient id="rlit" cx="0.05" cy="0" r="0.8"><stop offset="0" stop-color="{INDIGO}" stop-opacity="0.12"/>'
-         f'<stop offset="1" stop-color="{INDIGO}" stop-opacity="0"/></radialGradient></defs>',
-         '<g clip-path="url(#rfr)">', f'<rect width="{RW}" height="{RH}" fill="{BG}"/>',
-         f'<rect width="{RW}" height="{RH}" fill="url(#rlit)"/>']
-    o.append(kicker(32, 40, f"SYSTEMS  //  {n} MORE PROJECTS", size=11))
-    o.append(stamp(RW - 32, 40, f"{online} / {len(live)} LIVE DEMOS ONLINE  ·  CHECKED "
-                                f"{last_at.strftime('%H:%M') if last_at else '--:--'} {TZ_NAME}"))
-    o.append(f'<text x="32" y="90" font-family="{SANS}" font-size="34" font-weight="800" letter-spacing="-0.8" fill="{INK}">'
-             f'The rest of the work.</text>')
-    o.append(f'<text x="33" y="120" font-family="{SANS}" font-size="15" fill="{INK_3}">Products, prototypes and tools. '
-             f'Live demos are checked every {CADENCE_H} hours.</text>')
-    for j, key in enumerate(("agentic", "tools", "intel", "product")):
-        x = 660 + (j % 2) * 170
-        y = 82 + (j // 2) * 26
-        o.append(f'<circle cx="{x + 3}" cy="{y - 4}" r="3.2" fill="{DOMAIN[key]}"/>')
-        o.append(f'<text x="{x + 14}" y="{y}" font-family="{MONO}" font-size="11" letter-spacing="0.8" fill="{INK_2}">'
-                 f'{esc(DOMAIN_NAME[key])}</text>')
-    o.append(f'<text x="{RW - 32}" y="132" text-anchor="end" font-family="{MONO}" font-size="10.5" letter-spacing="0.8" '
-             f'fill="{INK_4}">{fmt_bytes(code)} OF CODE  ·  {commits:,} COMMITS</text>')
-    o.append('</g>')
-    o.append(f'<rect x="0.5" y="0.5" width="{RW - 1}" height="{RH - 1}" rx="14" fill="none" stroke="{LINE}"/>')
-    o.append('</svg>')
-    return "\n".join(o)
-
-
-def rack_slug(i, p):
-    s = "".join(ch if ch.isalnum() else "-" for ch in p["name"].lower()).strip("-")
-    while "--" in s:
-        s = s.replace("--", "-")
-    return f"{i + 1:02d}-{s}.svg"
-
-
-def build_all(runs, stats):
-    latest = runs[-1] if runs else {"results": {}}
-    res = latest.get("results", {})
-    n = len(ROSTER) + 1
-    sel = {"cover.svg": cover(runs, stats)}
-    for k, proj in enumerate(ROSTER):
-        r = res.get(proj["fleet"]) if proj["fleet"] else None
-        sel[f'{proj["slug"]}.svg'] = sheet(k, proj, stats.get(proj["repo"], {}), r, n)
-    sel[f"{n:02d}-more.svg"] = more_sheet(len(ROSTER), n, res)
-    rack = {"rack.svg": rack_head(runs, stats)}
-    for i, p in enumerate(RACK):
-        rr = res.get(p["fleet"]) if p["fleet"] else None
-        rack[rack_slug(i, p)] = rack_unit(i, p, stats.get(p["repo"], {}), rr)
-    return {OUT_DIR: sel, RACK_DIR: rack}
-
-
 def main():
     try:
         if FIXTURE:
@@ -922,7 +397,7 @@ def main():
             for dep_id, r in results.items():
                 print(f"  {dep_id:14s} {r['s']:8s} {r.get('code')} {r.get('ms')} ms {r.get('why', '')}")
         stats, fresh = fetch_stats()
-        out = build_all(runs, stats)
+        out = generate_works.build_all(runs, stats, ROSTER, RACK)
     except Exception as e:  # noqa: BLE001
         print(f"WARNING: selected works failed, leaving existing files untouched: {e}", file=sys.stderr)
         return 0
